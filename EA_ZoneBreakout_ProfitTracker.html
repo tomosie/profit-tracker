@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA Zone Breakout – Profit Tracker 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0f2f5;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;padding:14px}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* Logo */
+.logo-bar{text-align:center;padding:18px 12px;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border-radius:12px}
+.logo-bar h1{font-size:22px;font-weight:700;letter-spacing:3px;color:#f5c518}
+.logo-bar p{font-size:10px;letter-spacing:4px;color:#a0a8c0;margin-top:4px}
+
+/* Buttons */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:#fff;border:1.5px solid #d0d5e0;border-radius:8px;color:#1a1a2e;font-size:13px;font-weight:700;padding:11px 8px;cursor:pointer;text-align:center;transition:all 0.15s}
+.btn:hover{background:#f0f2f5;border-color:#1a1a2e}
+.btn.green{border-color:#16a34a;color:#16a34a;background:#f0fdf4}
+.btn.green:hover{background:#dcfce7}
+.saved-badge{font-size:12px;color:#16a34a;font-weight:700;text-align:center;display:none;padding:4px;background:#f0fdf4;border-radius:6px;border:1px solid #bbf7d0}
+
+/* Stat boxes */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-box{background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:18px 12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.stat-val{font-size:32px;font-weight:700;color:#1a1a2e;line-height:1}
+.stat-lbl{font-size:11px;color:#64748b;letter-spacing:0.5px;margin-top:6px;font-weight:600}
+.stat-box.pos{border-color:#86efac;background:#f0fdf4}.stat-box.pos .stat-val{color:#16a34a}
+.stat-box.neg{border-color:#fca5a5;background:#fff1f2}.stat-box.neg .stat-val{color:#dc2626}
+.month-badge{background:#1a1a2e;border-radius:20px;padding:6px 18px;font-size:13px;color:#f5c518;font-weight:700;text-align:center;display:inline-block;margin-bottom:4px;letter-spacing:1px}
+
+/* Section panel */
+.panel{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.panel-title{font-size:13px;color:#1a1a2e;font-weight:700;letter-spacing:0.5px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* Monthly list - 3 column grid */
+.monthly-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.month-row{display:flex;flex-direction:column;gap:3px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 6px;overflow:hidden}
+.month-row.active-month{background:#eff6ff;border-color:#93c5fd}
+.month-row.future-month{background:#f8fafc;border-color:#e2e8f0;opacity:0.5}
+.month-label{font-size:10px;color:#475569;font-weight:700;letter-spacing:0.2px;white-space:nowrap}
+.month-row.active-month .month-label{color:#1d4ed8}
+.month-input-row{display:flex;align-items:center;gap:2px;width:100%}
+.minput{background:#fff;border:1.5px solid #cbd5e1;border-radius:5px;color:#1a1a2e;font-size:12px;font-weight:700;text-align:right;padding:3px 4px;width:0;flex:1;min-width:0;transition:border-color 0.15s}
+.minput:focus{outline:none;border-color:#1a1a2e}
+.minput[readonly]{color:#94a3b8;cursor:default;background:#f1f5f9;border-color:#e2e8f0}
+.pct{font-size:10px;color:#475569;font-weight:700;flex-shrink:0}
+
+/* Badges */
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.badge-item{background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.badge-icon{font-size:20px}
+.badge-text{font-size:10px;color:#475569;line-height:1.4;font-weight:600}
+.badge-text strong{color:#16a34a;display:block;font-size:11px;font-weight:700}
+
+/* Calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-title{font-size:14px;font-weight:700;color:#1a1a2e;letter-spacing:0.5px}
+.cal-nav{display:flex;gap:8px;align-items:center}
+.nav-btn{background:#1a1a2e;border:none;border-radius:6px;color:#f5c518;font-size:16px;padding:6px 14px;cursor:pointer;line-height:1;font-weight:700}
+.nav-btn:hover{background:#16213e}
+.cal-month-label{font-size:13px;color:#1a1a2e;min-width:90px;text-align:center;font-weight:700}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.day-hdr{text-align:center;font-size:11px;color:#475569;padding:2px 0;font-weight:700}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{text-align:center}
+.cal-num{font-size:11px;color:#1a1a2e;font-weight:700;margin-bottom:3px}
+.cal-inp{width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:6px;color:#1a1a2e;font-size:13px;font-weight:700;text-align:center;padding:7px 2px;min-height:36px;transition:border-color 0.15s,background 0.15s}
+.cal-inp:focus{outline:none;border-color:#1a1a2e;background:#fff}
+.cal-inp.pos{color:#16a34a;border-color:#86efac;background:#f0fdf4}
+.cal-inp.neg{color:#dc2626;border-color:#fca5a5;background:#fff1f2}
+.hint{font-size:10px;color:#64748b;text-align:center;margin-top:10px;line-height:1.5;font-weight:500}
+
+/* Footer */
+.footer{text-align:center;padding:14px;background:#1a1a2e;border-radius:12px}
+.footer p{font-size:12px;font-weight:700;color:#f5c518;letter-spacing:2px}
+.footer span{font-size:9px;color:#a0a8c0;display:block;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap" id="mainWrap">
+
+  <div class="logo-bar">
+    <h1>⬡ EA ZONE BREAKOUT</h1>
+    <p>FULLY AUTOMATED TRADING SYSTEM</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn green" onclick="backupData()">💾 Backup Data</button>
+    <button class="btn green" onclick="document.getElementById('loadFile').click()">📂 Load Data</button>
+    <input type="file" id="loadFile" accept=".json" style="display:none" onchange="loadData(event)">
+    <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn" onclick="exportPNG()">🖼 Export PNG</button>
+  </div>
+  <div class="saved-badge" id="savedBadge">✓ Data tersimpan</div>
+
+  <div style="text-align:center">
+    <div class="month-badge" id="activeBadge">📅 ...</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box" id="boxMonthly">
+      <div class="stat-val" id="valMonthly">0.00%</div>
+      <div class="stat-lbl">PROFIT BULAN INI</div>
+    </div>
+    <div class="stat-box" id="boxYearly">
+      <div class="stat-val" id="valYearly">0.00%</div>
+      <div class="stat-lbl">TOTAL PROFIT 2026</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="cal-header">
+      <div class="cal-title">📊 PROFIT HARIAN</div>
+      <div class="cal-nav">
+        <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+        <span class="cal-month-label" id="calMonthLabel">...</span>
+        <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+      </div>
+    </div>
+    <div class="day-headers">
+      <div class="day-hdr">MIN</div><div class="day-hdr">SEN</div><div class="day-hdr">SEL</div>
+      <div class="day-hdr">RAB</div><div class="day-hdr">KAM</div><div class="day-hdr">JUM</div><div class="day-hdr">SAB</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="hint">ℹ Isi angka profit harian dalam %. Data tersimpan otomatis di browser.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">📅 PROFIT BULANAN 2026</div>
+    <div class="monthly-list" id="monthlyList"></div>
+  </div>
+
+  <div class="badges">
+    <div class="badge-item"><span class="badge-icon">🛡️</span><div class="badge-text">ACCOUNT VERIFIED<strong>REAL ACCOUNT</strong></div></div>
+    <div class="badge-item"><span class="badge-icon">🕐</span><div class="badge-text">LIVE TRADING<strong>2+ YEARS</strong></div></div>
+    <div class="badge-item"><span class="badge-icon">📈</span><div class="badge-text">CONSISTENT<strong>PROFITABLE STRATEGY</strong></div></div>
+    <div class="badge-item"><span class="badge-icon">🎯</span><div class="badge-text">DISCIPLINE EXECUTION<strong>RESULTS</strong></div></div>
+  </div>
+
+  <div class="footer">
+    <p>CONSISTENT. DISCIPLINED. PROFITABLE.</p>
+    <span>EA ZONE BREAKOUT – BREAK THE ZONE, TAKE THE PROFIT.<br>zonebreakout.net | t.me/zonebreakout</span>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const MONTH_NAMES=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MONTH_SHORT=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+
+let viewYear=2026;
+let viewMonth=new Date().getMonth();
+
+function storageKey(y,m){return`zb_daily_${y}_${m}`;}
+function monthlyKey(){return`zb_monthly_2026`;}
+function getDailyData(y,m){try{return JSON.parse(localStorage.getItem(storageKey(y,m)))||{};}catch(e){return{};}}
+function saveDailyData(y,m,data){localStorage.setItem(storageKey(y,m),JSON.stringify(data));showSaved();}
+function getMonthlyData(){try{return JSON.parse(localStorage.getItem(monthlyKey()))||{};}catch(e){return{};}}
+function saveMonthlyData(data){localStorage.setItem(monthlyKey(),JSON.stringify(data));}
+
+function showSaved(){
+  const b=document.getElementById('savedBadge');
+  b.style.display='block';
+  clearTimeout(b._t);
+  b._t=setTimeout(()=>{b.style.display='none';},1800);
+}
+
+function buildMonthlyList(){
+  const list=document.getElementById('monthlyList');
+  list.innerHTML='';
+  const mdata=getMonthlyData();
+  for(let i=0;i<12;i++){
+    const row=document.createElement('div');
+    const isActive=(i===viewMonth);
+    const isFuture=(i>viewMonth);
+    row.className='month-row'+(isActive?' active-month':isFuture?' future-month':'');
+    const input=(i===viewMonth||i>viewMonth)
+      ?`<input class="minput" id="ml${i}" type="number" step="0.01" value="${mdata[i]||''}" readonly>`
+      :`<input class="minput" id="ml${i}" type="number" step="0.01" placeholder="0" value="${mdata[i]||''}" oninput="onMonthInput(${i})">`;
+    row.innerHTML=`<span class="month-label">${MONTH_SHORT[i]} 2026</span><div class="month-input-row">${input}<span class="pct">%</span></div>`;
+    list.appendChild(row);
+  }
+}
+
+function onMonthInput(idx){
+  const v=document.getElementById('ml'+idx).value;
+  const mdata=getMonthlyData();
+  mdata[idx]=v;
+  saveMonthlyData(mdata);
+  recalcYearly();
+}
+
+function buildCalendar(){
+  document.getElementById('calMonthLabel').textContent=`${MONTH_NAMES[viewMonth]} ${viewYear}`;
+  document.getElementById('activeBadge').textContent=`📅 ${MONTH_SHORT[viewMonth]} ${viewYear}`;
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  const firstDay=new Date(viewYear,viewMonth,1).getDay();
+  const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  const data=getDailyData(viewYear,viewMonth);
+  for(let i=0;i<firstDay;i++){
+    const e=document.createElement('div');e.style.minHeight='36px';grid.appendChild(e);
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const cell=document.createElement('div');
+    cell.className='cal-day';
+    const val=data[d]||'';
+    const cls=val===''?'':(parseFloat(val)>=0?' pos':' neg');
+    cell.innerHTML=`<div class="cal-num">${String(d).padStart(2,'0')}</div>
+    <input class="cal-inp${cls}" id="day${d}" type="number" step="0.01" placeholder="" value="${val}" oninput="onDayInput(${d})">`;
+    grid.appendChild(cell);
+  }
+  recalcMonthly();
+}
+
+function onDayInput(d){
+  const el=document.getElementById('day'+d);
+  const v=el.value;
+  el.className='cal-inp'+(v===''?'':parseFloat(v)>=0?' pos':' neg');
+  const data=getDailyData(viewYear,viewMonth);
+  if(v==='')delete data[d];else data[d]=v;
+  saveDailyData(viewYear,viewMonth,data);
+  recalcMonthly();
+}
+
+function recalcMonthly(){
+  const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  let total=0;
+  for(let d=1;d<=daysInMonth;d++){
+    const el=document.getElementById('day'+d);
+    if(el)total+=parseFloat(el.value)||0;
+  }
+  total=Math.round(total*100)/100;
+  const mdata=getMonthlyData();
+  mdata[viewMonth]=total||'';
+  saveMonthlyData(mdata);
+  const ml=document.getElementById('ml'+viewMonth);
+  if(ml)ml.value=total||'';
+  const vm=document.getElementById('valMonthly');
+  const bm=document.getElementById('boxMonthly');
+  vm.textContent=(total>=0?'+':'')+total.toFixed(2)+'%';
+  bm.className='stat-box'+(total>0?' pos':total<0?' neg':'');
+  recalcYearly();
+}
+
+function recalcYearly(){
+  const mdata=getMonthlyData();
+  let yearly=0;
+  for(let i=0;i<12;i++)yearly+=parseFloat(mdata[i])||0;
+  yearly=Math.round(yearly*100)/100;
+  const vy=document.getElementById('valYearly');
+  const by=document.getElementById('boxYearly');
+  vy.textContent=(yearly>=0?'+':'')+yearly.toFixed(2)+'%';
+  by.className='stat-box'+(yearly>0?' pos':yearly<0?' neg':'');
+}
+
+function changeMonth(dir){
+  viewMonth+=dir;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  buildMonthlyList();buildCalendar();
+}
+
+function exportCSV(){
+  const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  const data=getDailyData(viewYear,viewMonth);
+  const mdata=getMonthlyData();
+  let csv=`EA Zone Breakout – Profit Tracker 2026\n\nPROFIT HARIAN – ${MONTH_NAMES[viewMonth].toUpperCase()} ${viewYear}\nTanggal,Profit (%)\n`;
+  for(let d=1;d<=daysInMonth;d++)csv+=`${String(d).padStart(2,'0')} ${MONTH_NAMES[viewMonth]} ${viewYear},${data[d]||0}\n`;
+  csv+=`\nPROFIT BULANAN 2026\nBulan,Profit (%)\n`;
+  for(let i=0;i<12;i++)csv+=`${MONTH_NAMES[i]} 2026,${mdata[i]||0}\n`;
+  let y=0;for(let i=0;i<12;i++)y+=parseFloat(mdata[i])||0;
+  csv+=`\nTotal Profit 2026,${Math.round(y*100)/100}%\n`;
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download=`ZoneBreakout_${MONTH_NAMES[viewMonth]}${viewYear}.csv`;
+  a.click();
+}
+
+function exportPNG(){
+  const wrap=document.getElementById('mainWrap');
+  const btnRow=wrap.querySelector('.btn-row');
+  const savedBadge=wrap.querySelector('.saved-badge');
+  btnRow.style.display='none';
+  savedBadge.style.display='none';
+
+  const inputs=wrap.querySelectorAll('input[type="number"]');
+  const replacements=[];
+  inputs.forEach(inp=>{
+    const isCalInp=inp.className.includes('cal-inp');
+    const isPos=inp.className.includes('pos');
+    const isNeg=inp.className.includes('neg');
+    const div=document.createElement('div');
+    div.style.display='flex';
+    div.style.alignItems='center';
+    div.style.justifyContent=isCalInp?'center':'flex-end';
+    div.style.width=inp.offsetWidth+'px';
+    div.style.height=Math.max(inp.offsetHeight,36)+'px';
+    div.style.borderRadius='6px';
+    div.style.fontSize=isCalInp?'13px':'14px';
+    div.style.fontWeight='700';
+    div.style.padding=isCalInp?'2px':'6px 8px';
+    div.style.boxSizing='border-box';
+    div.style.fontFamily='Segoe UI,Arial,sans-serif';
+    const val=inp.value;
+    const fv=parseFloat(val);
+    if(val===''||isNaN(fv)){
+      div.style.color='#cbd5e1';
+      div.style.background='#f8fafc';
+      div.style.border='1.5px solid #e2e8f0';
+      div.textContent='—';
+    } else if(fv>0){
+      div.style.color='#16a34a';
+      div.style.background='#f0fdf4';
+      div.style.border='1.5px solid #86efac';
+      div.textContent='+'+fv.toFixed(2);
+    } else if(fv<0){
+      div.style.color='#dc2626';
+      div.style.background='#fff1f2';
+      div.style.border='1.5px solid #fca5a5';
+      div.textContent=fv.toFixed(2);
+    } else {
+      div.style.color='#475569';
+      div.style.background='#f8fafc';
+      div.style.border='1.5px solid #e2e8f0';
+      div.textContent='0';
+    }
+    inp.parentNode.insertBefore(div,inp);
+    inp.style.display='none';
+    replacements.push({inp,div});
+  });
+
+  const pcts=wrap.querySelectorAll('.pct');
+  pcts.forEach(p=>p.style.visibility='hidden');
+
+  setTimeout(()=>{
+    html2canvas(wrap,{backgroundColor:'#f0f2f5',scale:2,useCORS:true,logging:false}).then(canvas=>{
+      replacements.forEach(({inp,div})=>{inp.style.display='';div.remove();});
+      pcts.forEach(p=>p.style.visibility='');
+      btnRow.style.display='';
+      const a=document.createElement('a');
+      a.href=canvas.toDataURL('image/png');
+      a.download=`ZoneBreakout_${MONTH_NAMES[viewMonth]}${viewYear}.png`;
+      a.click();
+    });
+  },150);
+}
+
+function backupData(){
+  const backup={version:1,exported:new Date().toISOString(),monthly:{}};
+  try{backup.monthly=JSON.parse(localStorage.getItem(monthlyKey()))||{};}catch(e){}
+  backup.daily={};
+  for(let key in localStorage){
+    if(key.startsWith('zb_daily_')){
+      try{backup.daily[key]=JSON.parse(localStorage.getItem(key));}catch(e){}
+    }
+  }
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`ZoneBreakout_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function loadData(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const backup=JSON.parse(e.target.result);
+      if(backup.version!==1)throw new Error('Format tidak dikenal');
+      if(backup.monthly)localStorage.setItem(monthlyKey(),JSON.stringify(backup.monthly));
+      if(backup.daily){for(let key in backup.daily)localStorage.setItem(key,JSON.stringify(backup.daily[key]));}
+      alert('✅ Data berhasil dimuat!');
+      syncAllMonths();buildMonthlyList();buildCalendar();
+    }catch(err){alert('❌ Gagal load data: '+err.message);}
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+function recalcMonthFromDaily(y,m){
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const data=getDailyData(y,m);
+  let total=0;
+  for(let d=1;d<=daysInMonth;d++)total+=parseFloat(data[d])||0;
+  total=Math.round(total*100)/100;
+  const mdata=getMonthlyData();
+  mdata[m]=total||'';
+  saveMonthlyData(mdata);
+  return total;
+}
+
+function syncAllMonths(){
+  for(let m=0;m<12;m++){
+    const daily=getDailyData(viewYear,m);
+    if(Object.keys(daily).length>0)recalcMonthFromDaily(viewYear,m);
+  }
+}
+
+syncAllMonths();
+buildMonthlyList();
+buildCalendar();
+</script>
+</body>
+</html>
