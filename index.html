@@ -102,7 +102,7 @@ body{background:#f0f2f5;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;pa
   <div class="stat-row">
     <div class="stat-box" id="boxMonthly">
       <div class="stat-val" id="valMonthly">0.00%</div>
-      <div class="stat-lbl">PROFIT BULAN INI</div>
+      <div class="stat-lbl">THIS MONTH'S PROFIT</div>
     </div>
     <div class="stat-box" id="boxYearly">
       <div class="stat-val" id="valYearly">0.00%</div>
@@ -112,7 +112,7 @@ body{background:#f0f2f5;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;pa
 
   <div class="panel">
     <div class="cal-header">
-      <div class="cal-title">📊 PROFIT HARIAN</div>
+      <div class="cal-title">📊 DAILY PROFIT</div>
       <div class="cal-nav">
         <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
         <span class="cal-month-label" id="calMonthLabel">...</span>
@@ -120,15 +120,15 @@ body{background:#f0f2f5;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;pa
       </div>
     </div>
     <div class="day-headers">
-      <div class="day-hdr">MIN</div><div class="day-hdr">SEN</div><div class="day-hdr">SEL</div>
-      <div class="day-hdr">RAB</div><div class="day-hdr">KAM</div><div class="day-hdr">JUM</div><div class="day-hdr">SAB</div>
+      <div class="day-hdr">SUN</div><div class="day-hdr">MON</div><div class="day-hdr">TUE</div>
+      <div class="day-hdr">WED</div><div class="day-hdr">THU</div><div class="day-hdr">FRI</div><div class="day-hdr">SAT</div>
     </div>
     <div class="cal-grid" id="calGrid"></div>
-    <p class="hint">ℹ Isi angka profit harian dalam %. Data tersimpan otomatis di browser.</p>
+    <p class="hint"></p>
   </div>
 
   <div class="panel">
-    <div class="panel-title">📅 PROFIT BULANAN 2026</div>
+    <div class="panel-title">📅 MONTHLY PROFIT 2026</div>
     <div class="monthly-list" id="monthlyList"></div>
   </div>
 
@@ -148,8 +148,8 @@ body{background:#f0f2f5;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;pa
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-const MONTH_NAMES=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const MONTH_SHORT=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+const MONTH_NAMES=['January','Februari','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_SHORT=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 
 let viewYear=2026;
 let viewMonth=new Date().getMonth();
